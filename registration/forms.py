@@ -59,8 +59,12 @@ LANGUAGE_CHOICES = [
 # The form class: each attribute is a widget 
 class StudentForm(forms.Form):
     # Text box; required=True means blank input fails validation.
-    student_name = forms.CharField(label="Student Name", max_length=100, required=True,
-                                   error_messages={"required": "Student Name cannot be blank."})
+        # Text box for the first name; blank input fails validation.
+    first_name = forms.CharField(label="First Name", max_length=50, required=True,
+                                 error_messages={"required": "First Name cannot be blank."})
+    # Text box for the last name; also required.
+    last_name = forms.CharField(label="Last Name", max_length=50, required=True,
+                                error_messages={"required": "Last Name cannot be blank."})
     # Text box for the ID; also required.
     student_id = forms.CharField(label="Student ID", max_length=20, required=True,
                                  error_messages={"required": "Student ID cannot be blank."})
@@ -98,3 +102,26 @@ class StudentForm(forms.Form):
         first_names = [p.title() for p in parts[:-1]]  # every word but the last gets a leading cap
         last_name = parts[-1].upper()  # last word goes to full capitals
         return " ".join(first_names + [last_name])  # put the words back together with single spaces
+        # Clean the first name: reject blanks, give each word a leading capital.
+        
+    def clean_first_name(self):
+        first = self.cleaned_data["first_name"].strip()  # remove leading/trailing spaces
+        if not first:  # nothing left after stripping
+            raise forms.ValidationError("First Name cannot be blank.")
+        return " ".join(w.title() for w in first.split())  # "norman c" becomes "Norman C"
+
+    # Clean the last name: reject blanks, convert to full capitals.
+    def clean_last_name(self):
+        last = self.cleaned_data["last_name"].strip()  # remove leading/trailing spaces
+        if not last:  # nothing left after stripping
+            raise forms.ValidationError("Last Name cannot be blank.")
+        return " ".join(last.split()).upper()  # "van buren" becomes "VAN BUREN"
+
+    # Runs after the field checks above; joins the two names into one value.
+    def clean(self):
+        cleaned = super().clean()  # let Django finish its normal checks first
+        first = cleaned.get("first_name")  # None if that field failed validation
+        last = cleaned.get("last_name")  # None if that field failed validation
+        if first and last:  # only combine when both names passed
+            cleaned["student_name"] = f"{first} {last}"  # e.g. "Norman BLIZARD"
+        return cleaned  # hand the finished data back to the view
