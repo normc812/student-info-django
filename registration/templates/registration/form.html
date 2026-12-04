@@ -1,0 +1,21 @@
+<!-- form.html-->
+<!--The csrf_token line is a security stamp Django requires on every POST form, 
+and form.as_p draws every widget with its label and any error message.-->
+
+<!DOCTYPE html>
+<html>
+<head><title>Student Information</title></head>
+<body>
+  <h1>Student Information</h1>
+  <!-- Show a general error message if validation failed -->
+  {% if form.errors %}
+    <p style="color:red;"><strong>Please correct the errors below.</strong></p>
+  {% endif %}
+  <!-- POST sends the data to the same view when Submit is clicked -->
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit</button>
+  </form>
+</body>
+</html>

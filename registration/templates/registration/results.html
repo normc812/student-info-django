@@ -1,0 +1,19 @@
+<!-- results.html-->
+<!--This is the confirmation page with every field asked for..-->
+
+<!DOCTYPE html>
+<html>
+<head><title>Registration Summary</title></head>
+<body>
+  <h1>Student Registration Summary</h1>
+  <p><strong>Student Name:</strong> {{ data.student_name }}</p>
+  <p><strong>Student ID:</strong> {{ data.student_id }}</p>
+  <p><strong>Major:</strong> {{ data.major }}</p>
+  <p><strong>Class Standing:</strong> {{ data.class_standing }}</p>
+  <!-- join the list of checked languages, or say None -->
+  <p><strong>Programming Languages:</strong> {{ data.languages|join:", "|default:"None" }}</p>
+  <p><strong>Expected Graduation:</strong> {{ data.graduation_year }}</p>
+  <p><strong>Comments:</strong> {{ data.comments|default:"None" }}</p>
+  <p><a href="{% url 'student_form' %}">Register another student</a></p>
+</body>
+</html>
